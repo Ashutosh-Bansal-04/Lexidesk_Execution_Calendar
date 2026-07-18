@@ -36,6 +36,7 @@
       </div>
       <div class="topbar-center" id="topbar-center">—</div>
       <div class="topbar-right">
+        <span class="sync-indicator hidden" id="sync-indicator" title="Firebase connected">⚡</span>
         <button class="avatar-btn" id="user-btn" title="Switch user">
           <span class="avatar-sm" id="user-avatar" style="background: var(--text-3)">?</span>
         </button>
@@ -184,7 +185,30 @@
           <button class="btn btn-ghost btn-sm" id="switch-user-btn" style="margin-top:8px">Switch User</button>
         </div>
         <div class="settings-section">
-          <h4>Data Sync</h4>
+          <h4>🔥 Firebase Real-time Sync</h4>
+          <div class="firebase-status" id="firebase-status">
+            <span class="sync-dot" id="firebase-dot"></span>
+            <span id="firebase-status-text">Not connected</span>
+          </div>
+          <p class="text-muted" style="margin-top:6px">Paste your Firebase project config to auto-sync between you and Ayush in real time.</p>
+          <div id="firebase-config-section">
+            <textarea id="firebase-config-input" rows="7" placeholder='{
+  "apiKey": "...",
+  "authDomain": "...",
+  "databaseURL": "https://YOUR-PROJECT.firebaseio.com",
+  "projectId": "...",
+  "storageBucket": "...",
+  "messagingSenderId": "...",
+  "appId": "..."
+}' style="margin-top:8px;font-size:0.72rem;font-family:monospace"></textarea>
+            <div class="settings-actions" style="margin-top:8px">
+              <button class="btn btn-primary btn-sm" id="firebase-connect-btn">🔗 Connect</button>
+              <button class="btn btn-danger btn-sm hidden" id="firebase-disconnect-btn">Disconnect</button>
+            </div>
+          </div>
+        </div>
+        <div class="settings-section">
+          <h4>Manual Data Sync</h4>
           <p class="text-muted">Export your data to share with your co-pilot, or import theirs.</p>
           <div class="settings-actions">
             <button class="btn btn-ghost btn-sm" id="export-data-btn">📋 Copy JSON</button>

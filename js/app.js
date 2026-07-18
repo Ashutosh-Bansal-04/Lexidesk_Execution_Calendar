@@ -170,6 +170,7 @@ function setupSettings() {
   document.getElementById('settings-btn').addEventListener('click', () => {
     document.getElementById('settings-user-label').textContent =
       `Logged in as ${store.getCurrentUser() || 'Unknown'}`;
+    refreshFirebaseStatus();
     settingsOverlay.classList.remove('hidden');
   });
 
@@ -191,6 +192,7 @@ function setupSettings() {
   document.getElementById('user-btn').addEventListener('click', () => {
     document.getElementById('settings-user-label').textContent =
       `Logged in as ${store.getCurrentUser() || 'Unknown'}`;
+    refreshFirebaseStatus();
     settingsOverlay.classList.remove('hidden');
   });
 
@@ -234,6 +236,82 @@ function setupSettings() {
       settingsOverlay.classList.add('hidden');
     }
   });
+
+  // ---- Firebase ----
+
+  // Connect
+  document.getElementById('firebase-connect-btn').addEventListener('click', async () => {
+    const raw = document.getElementById('firebase-config-input').value.trim();
+    if (!raw) {
+      showToast('Paste your Firebase config JSON first');
+      return;
+    }
+
+    let config;
+    try {
+      config = JSON.parse(raw);
+    } catch {
+      showToast('Invalid JSON — check the format');
+      return;
+    }
+
+    if (!config.databaseURL && !config.projectId) {
+      showToast('Missing databaseURL or projectId in config');
+      return;
+    }
+
+    // Show connecting state
+    const dot = document.getElementById('firebase-dot');
+    const text = document.getElementById('firebase-status-text');
+    dot.className = 'sync-dot connecting';
+    text.textContent = 'Connecting…';
+
+    const connected = await store.connectToFirebase(config);
+    if (connected) {
+      showToast('🔥 Firebase connected — real-time sync is ON');
+      refreshFirebaseStatus();
+    } else {
+      showToast('Connection failed — check config and database rules');
+      dot.className = 'sync-dot disconnected';
+      text.textContent = 'Connection failed';
+    }
+  });
+
+  // Disconnect
+  document.getElementById('firebase-disconnect-btn').addEventListener('click', () => {
+    store.disconnectFirebase();
+    showToast('Firebase disconnected');
+    refreshFirebaseStatus();
+  });
+}
+
+// ==========================================
+// Firebase Status Helper
+// ==========================================
+
+function refreshFirebaseStatus() {
+  const connected = store.isFirebaseConnected();
+  const dot = document.getElementById('firebase-dot');
+  const text = document.getElementById('firebase-status-text');
+  const connectBtn = document.getElementById('firebase-connect-btn');
+  const disconnectBtn = document.getElementById('firebase-disconnect-btn');
+  const configInput = document.getElementById('firebase-config-input');
+
+  if (connected) {
+    dot.className = 'sync-dot connected';
+    text.textContent = 'Connected — real-time sync active';
+    connectBtn.classList.add('hidden');
+    disconnectBtn.classList.remove('hidden');
+    configInput.disabled = true;
+    configInput.style.opacity = '0.4';
+  } else {
+    dot.className = 'sync-dot disconnected';
+    text.textContent = 'Not connected';
+    connectBtn.classList.remove('hidden');
+    disconnectBtn.classList.add('hidden');
+    configInput.disabled = false;
+    configInput.style.opacity = '1';
+  }
 }
 
 // ==========================================

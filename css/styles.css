@@ -1465,6 +1465,59 @@ a:hover { text-decoration: underline; }
 }
 
 /* ==========================================
+   FIREBASE SYNC INDICATOR
+   ========================================== */
+
+.sync-indicator {
+  font-size: 0.95rem;
+  margin-right: 4px;
+  animation: pulse-glow 2s ease-in-out infinite;
+  cursor: default;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.firebase-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg-2);
+  border-radius: var(--radius);
+  font-size: 0.82rem;
+  color: var(--text-2);
+}
+
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.sync-dot.connected {
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+}
+
+.sync-dot.disconnected {
+  background: var(--text-3);
+}
+
+.sync-dot.connecting {
+  background: var(--amber);
+  animation: pulse-dot 1s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+/* ==========================================
    PRINT STYLES
    ========================================== */
 

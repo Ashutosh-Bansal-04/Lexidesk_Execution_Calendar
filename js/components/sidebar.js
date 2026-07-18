@@ -41,6 +41,12 @@ export function updateSidebar() {
     avatar.style.background = OWNER_COLORS[user] || '#6b7088';
   }
 
+  // Sync indicator
+  const syncEl = document.getElementById('sync-indicator');
+  if (syncEl) {
+    syncEl.classList.toggle('hidden', !store.isFirebaseConnected());
+  }
+
   // At-risk strip
   renderAtRisk();
 }

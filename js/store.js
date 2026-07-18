@@ -1,5 +1,6 @@
 import { generateId, getPhaseForDay, getCurrentDayNumber, TOTAL_DAYS } from './utils.js';
 import { getSeedData } from './seed.js';
+import * as firebaseSync from './firebase-sync.js';
 
 // ==========================================
 // Storage Keys
@@ -16,7 +17,7 @@ let data = null;
 let listeners = [];
 let notifyScheduled = false;
 
-function persist() {
+function persistLocal() {
   try {
     localStorage.setItem(DATA_KEY, JSON.stringify(data));
   } catch (e) {
@@ -37,8 +38,25 @@ function scheduleNotify() {
 }
 
 function save(silent = false) {
-  persist();
+  persistLocal();
+  // Push to Firebase if connected
+  if (firebaseSync.isConnected()) {
+    firebaseSync.push(data, generateId());
+  }
   if (!silent) scheduleNotify();
+}
+
+// ---- Firebase remote change handler ----
+function handleRemoteChange(remoteData) {
+  const cleaned = { ...remoteData };
+  delete cleaned._writeId;
+  data = cleaned;
+  // Ensure arrays exist
+  if (!Array.isArray(data.tasks)) data.tasks = [];
+  if (!Array.isArray(data.metrics)) data.metrics = [];
+  if (!Array.isArray(data.standingChecklist)) data.standingChecklist = [];
+  persistLocal();
+  scheduleNotify();
 }
 
 // ==========================================
@@ -62,6 +80,18 @@ export function init() {
   } else {
     data = getSeedData();
     save();
+  }
+
+  // Auto-connect to Firebase if previously configured
+  const fbConfig = firebaseSync.getStoredConfig();
+  if (fbConfig) {
+    firebaseSync.connect(fbConfig, handleRemoteChange).then(result => {
+      if (result.connected && !result.hadData) {
+        // Firebase is empty — seed it with our data
+        firebaseSync.push(data, generateId());
+      }
+      scheduleNotify(); // Update UI to show connection status
+    });
   }
 }
 
@@ -256,6 +286,31 @@ export function importData(jsonStr) {
 export function resetToSeed() {
   data = getSeedData();
   save();
+}
+
+// ==========================================
+// Firebase Connection Management
+// ==========================================
+
+export async function connectToFirebase(config) {
+  firebaseSync.storeConfig(config);
+  const result = await firebaseSync.connect(config, handleRemoteChange);
+  if (result.connected && !result.hadData) {
+    // Firebase is empty — seed it with our local data
+    firebaseSync.push(data, generateId());
+  }
+  scheduleNotify();
+  return result.connected;
+}
+
+export function disconnectFirebase() {
+  firebaseSync.disconnect();
+  firebaseSync.clearConfig();
+  scheduleNotify();
+}
+
+export function isFirebaseConnected() {
+  return firebaseSync.isConnected();
 }
 
 // ==========================================
