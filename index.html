@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Lexidesk × Animohub — Campaign Tracker</title>
+  <meta name="description" content="50-day outbound lead generation campaign tracker for Lexidesk × Animohub">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🎯</text></svg>">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ============ USER PICKER ============ -->
+  <div class="overlay hidden" id="user-picker">
+    <div class="picker-card">
+      <h2>Who's this?</h2>
+      <div class="picker-buttons">
+        <button class="user-pick-btn" data-user="Ashutosh">
+          <span class="avatar" style="background: #6c8aff">A</span>
+          <span>Ashutosh</span>
+        </button>
+        <button class="user-pick-btn" data-user="Ayush">
+          <span class="avatar" style="background: #f97316">A</span>
+          <span>Ayush</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-row">
+      <div class="topbar-left">
+        <span class="logo">L × A</span>
+        <span class="phase-badge" id="phase-badge">—</span>
+      </div>
+      <div class="topbar-center" id="topbar-center">—</div>
+      <div class="topbar-right">
+        <button class="avatar-btn" id="user-btn" title="Switch user">
+          <span class="avatar-sm" id="user-avatar" style="background: var(--text-3)">?</span>
+        </button>
+        <button class="icon-btn" id="settings-btn" title="Settings">⚙</button>
+      </div>
+    </div>
+    <div class="topbar-progress">
+      <div class="progress-fill" id="topbar-progress-fill" style="width:0%"></div>
+    </div>
+    <div class="at-risk" id="at-risk-strip"></div>
+  </header>
+
+  <!-- ============ VIEW NAVIGATION ============ -->
+  <nav class="view-nav" id="view-nav">
+    <button class="view-tab active" data-view="day">Day</button>
+    <button class="view-tab" data-view="board">Board</button>
+    <button class="view-tab" data-view="dashboard">Dashboard</button>
+    <button class="view-tab" data-view="export">Export</button>
+  </nav>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <main class="main" id="main-content"></main>
+
+  <!-- ============ FAB ============ -->
+  <button class="fab" id="fab-btn" title="Add task">+</button>
+
+  <!-- ============ TASK MODAL ============ -->
+  <div class="overlay hidden" id="task-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="task-modal-title">Add Task</h3>
+        <button class="close-btn" data-close="task-modal">×</button>
+      </div>
+      <form id="task-form" class="modal-body">
+        <div class="form-row">
+          <label for="tf-title">Title</label>
+          <input type="text" id="tf-title" required placeholder="What needs to happen?">
+        </div>
+        <div class="form-row-half">
+          <div class="form-row">
+            <label for="tf-day">Day (1–50)</label>
+            <input type="number" id="tf-day" min="1" max="50" required>
+            <span class="form-hint" id="tf-day-hint"></span>
+          </div>
+          <div class="form-row">
+            <label for="tf-owner">Owner</label>
+            <select id="tf-owner">
+              <option value="Ashutosh">Ashutosh</option>
+              <option value="Ayush">Ayush</option>
+              <option value="Both">Both</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Status</label>
+          <div class="status-pills" id="tf-status-pills">
+            <button type="button" class="pill active" data-status="Not Started">Not Started</button>
+            <button type="button" class="pill" data-status="In Progress">In Progress</button>
+            <button type="button" class="pill" data-status="Blocked">Blocked</button>
+            <button type="button" class="pill" data-status="Done">Done</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="tf-desc">Description</label>
+          <textarea id="tf-desc" rows="3" placeholder="Optional details…"></textarea>
+        </div>
+        <div class="form-row-half">
+          <div class="form-row">
+            <label for="tf-target">Target #</label>
+            <input type="number" id="tf-target" placeholder="e.g. 6000">
+          </div>
+          <div class="form-row">
+            <label for="tf-actual">Actual #</label>
+            <input type="number" id="tf-actual" placeholder="e.g. 4200">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-danger hidden" id="tf-delete">Delete Task</button>
+          <div class="form-actions-right">
+            <button type="button" class="btn btn-ghost" data-close="task-modal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="tf-save">Save</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ METRIC MODAL ============ -->
+  <div class="overlay hidden" id="metric-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="metric-modal-title">Edit Metric</h3>
+        <button class="close-btn" data-close="metric-modal">×</button>
+      </div>
+      <form id="metric-form" class="modal-body">
+        <div class="form-row">
+          <label for="mf-name">Name</label>
+          <input type="text" id="mf-name" required placeholder="Metric name">
+        </div>
+        <div class="form-row-half">
+          <div class="form-row">
+            <label for="mf-target">Target</label>
+            <input type="number" id="mf-target" required placeholder="0">
+          </div>
+          <div class="form-row">
+            <label for="mf-current">Current</label>
+            <input type="number" id="mf-current" value="0" placeholder="0">
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="mf-unit">Unit</label>
+          <input type="text" id="mf-unit" placeholder="e.g. meetings, leads, DMs">
+        </div>
+        <div class="form-row">
+          <label for="mf-note">Note</label>
+          <input type="text" id="mf-note" placeholder="Optional note…">
+        </div>
+        <div id="mf-breakdown-section" class="hidden">
+          <div class="form-row">
+            <label>Segment Breakdown</label>
+            <div id="mf-breakdown-list"></div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-danger hidden" id="mf-delete">Delete Metric</button>
+          <div class="form-actions-right">
+            <button type="button" class="btn btn-ghost" data-close="metric-modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ SETTINGS MODAL ============ -->
+  <div class="overlay hidden" id="settings-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Settings</h3>
+        <button class="close-btn" data-close="settings-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-section">
+          <h4>Current User</h4>
+          <p class="text-muted" id="settings-user-label">—</p>
+          <button class="btn btn-ghost btn-sm" id="switch-user-btn" style="margin-top:8px">Switch User</button>
+        </div>
+        <div class="settings-section">
+          <h4>Data Sync</h4>
+          <p class="text-muted">Export your data to share with your co-pilot, or import theirs.</p>
+          <div class="settings-actions">
+            <button class="btn btn-ghost btn-sm" id="export-data-btn">📋 Copy JSON</button>
+            <button class="btn btn-ghost btn-sm" id="show-import-btn">📥 Import JSON</button>
+          </div>
+          <div class="hidden" id="import-section" style="margin-top:10px">
+            <textarea id="import-textarea" rows="5" placeholder="Paste exported JSON here…"></textarea>
+            <button class="btn btn-primary btn-sm" id="import-confirm-btn" style="margin-top:6px">Confirm Import</button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <h4>Reset Data</h4>
+          <p class="text-muted">Wipe everything and restore the original 50-day plan.</p>
+          <button class="btn btn-danger btn-sm" id="reset-btn" style="margin-top:8px">Reset to Seed Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SCRIPTS ============ -->
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
